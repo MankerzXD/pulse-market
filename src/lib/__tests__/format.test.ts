@@ -15,10 +15,12 @@ describe("format utilities", () => {
     expect(formatPrice(1.0542, "USD", "divisas")).toBe("1.0542");
   });
 
-  it("formatea variaciones con signo explícito", () => {
+  it("formatea variaciones con signo explícito y separador de miles", () => {
     expect(formatSigned(1.31, 2, "%")).toBe("+1.31%");
     expect(formatSigned(-0.77, 2, "%")).toBe("-0.77%");
     expect(formatSigned(0, 2)).toBe("+0.00");
+    expect(formatSigned(5342.04, 2)).toBe("+5,342.04");
+    expect(formatSigned(-1134.32, 2)).toBe("-1,134.32");
   });
 
   it("formatea volúmenes compactos y maneja null/0 de forma segura", () => {

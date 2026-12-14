@@ -15,8 +15,12 @@ export function formatPrice(
 }
 
 export function formatSigned(value: number, decimals = 2, suffix = ""): string {
-  const sign = value >= 0 ? "+" : "";
-  return `${sign}${value.toFixed(decimals)}${suffix}`;
+  const sign = value >= 0 ? "+" : "-";
+  const formatted = Math.abs(value).toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return `${sign}${formatted}${suffix}`;
 }
 
 export function formatVolume(volume: number | null): string {

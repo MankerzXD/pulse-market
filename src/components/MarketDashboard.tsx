@@ -99,9 +99,11 @@ export function MarketDashboard() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [searchResults, setSearchResults] = useState<SymbolSearchResult[]>([]);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
-  const prefsHydratedRef = useRef<boolean>(false);
+  const [prefsReady, setPrefsReady] = useState<boolean>(false);
+  const quotesRef = useRef<QuoteItem[]>([]);
+  const quotesSourceRef = useRef<DataSource>("demo");
 
-  // Hydrate saved user preferences (ready to swap/sync with Supabase later)
+  // Hydrate saved user preferences BEFORE firing initial API calls (avoids duplicate fetches)
   useEffect(() => {
     const saved = loadLocalPreferences();
     if (saved) {
@@ -125,11 +127,11 @@ export function MarketDashboard() {
         setCountdown(saved.autoRefresh ? AUTO_REFRESH_SECONDS : 0);
       }
     }
-    prefsHydratedRef.current = true;
+    setPrefsReady(true);
   }, []);
 
   useEffect(() => {
-    if (!prefsHydratedRef.current) return;
+    if (!prefsReady) return;
     saveLocalPreferences({
       symbols,
       favorites: Array.from(favorites),
@@ -138,7 +140,7 @@ export function MarketDashboard() {
       theme,
       autoRefresh,
     });
-  }, [symbols, favorites, selectedSymbol, viewMode, theme, autoRefresh]);
+  }, [prefsReady, symbols, favorites, selectedSymbol, viewMode, theme, autoRefresh]);
 
   useEffect(() => {
     autoRefreshRef.current = autoRefresh;
@@ -175,6 +177,20 @@ export function MarketDashboard() {
         }
         const data = (await res.json()) as QuotesResponse;
 
+        // Never overwrite valid live/cached quotes with static demo fixtures on transient rate-limit
+        if (
+          data.source === "demo" &&
+          quotesRef.current.length > 0 &&
+          quotesSourceRef.current !== "demo"
+        ) {
+          setQuotesSource("cache");
+          quotesSourceRef.current = "cache";
+          setQuotesWarning("Actualización temporalmente no disponible.");
+          setQuotesError(null);
+          setCountdown(autoRefreshRef.current ? AUTO_REFRESH_SECONDS : 0);
+          return;
+        }
+
         const nextFlashes: Record<string, "up" | "down"> = {};
         for (const item of data.quotes) {
           const prev = prevPricesRef.current.get(item.symbol);
@@ -190,6 +206,8 @@ export function MarketDashboard() {
         }
 
         lastQuotesFetchAtRef.current = Date.now();
+        quotesRef.current = data.quotes;
+        quotesSourceRef.current = data.source;
         setQuotes(data.quotes);
         setQuotesReceivedAt(data.receivedAt);
         setQuotesSource(data.source);
@@ -236,6 +254,14 @@ export function MarketDashboard() {
         throw new Error(`HTTP ${res.status}`);
       }
       const data = (await res.json()) as SeriesResponse;
+      // Never plot synthetic demo series underneath real live/cached prices
+      if (data.source === "demo" && quotesSourceRef.current !== "demo") {
+        setSeriesPoints([]);
+        setSeriesError(
+          "Serie histórica temporalmente no disponible por límite de consultas. Intentá nuevamente en unos segundos."
+        );
+        return;
+      }
       setSeriesPoints(data.points);
       setSeriesError(null);
     } catch {
@@ -276,25 +302,28 @@ export function MarketDashboard() {
   );
 
   useEffect(() => {
+    if (!prefsReady) return;
     loadQuotes(false);
-  }, [loadQuotes]);
+  }, [prefsReady, loadQuotes]);
 
   useEffect(() => {
-    if (!autoRefresh || !isTabVisible) return;
+    if (!prefsReady || !autoRefresh || !isTabVisible) return;
     setCountdown(AUTO_REFRESH_SECONDS);
     const id = setInterval(() => {
       if (document.visibilityState === "visible") {
-        loadQuotes(true);
+        loadQuotes(false);
       }
     }, AUTO_REFRESH_SECONDS * 1000);
     return () => clearInterval(id);
-  }, [autoRefresh, isTabVisible, loadQuotes]);
+  }, [prefsReady, autoRefresh, isTabVisible, loadQuotes]);
 
   useEffect(() => {
+    if (!prefsReady) return;
     loadSeries(selectedSymbol, timeframe);
-  }, [selectedSymbol, timeframe, loadSeries]);
+  }, [prefsReady, selectedSymbol, timeframe, loadSeries]);
 
   useEffect(() => {
+    if (!prefsReady) return;
     loadNews(false);
     const id = setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -302,7 +331,7 @@ export function MarketDashboard() {
       }
     }, 5 * 60 * 1000);
     return () => clearInterval(id);
-  }, [loadNews]);
+  }, [prefsReady, loadNews]);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -351,6 +380,8 @@ export function MarketDashboard() {
       setSymbols((prev) => [...prev, upper]);
     }
     setSelectedSymbol(upper);
+    setSearchQuery("");
+    setSearchResults([]);
     setSearchOpen(false);
     setMobileSearchOpen(false);
     if (openChartOnMobile) {
@@ -465,6 +496,8 @@ export function MarketDashboard() {
               <div className={styles.searchWrap}>
                 <Search className={`w-3.5 h-3.5 ${styles.searchIcon}`} />
                 <input
+                  id="ticker-search-desktop"
+                  name="ticker-search"
                   type="text"
                   value={searchQuery}
                   onFocus={() => setSearchOpen(true)}
@@ -474,6 +507,7 @@ export function MarketDashboard() {
                     setSearchOpen(true);
                   }}
                   placeholder="Buscar o sumar ticker..."
+                  aria-label="Buscar o sumar ticker"
                   className={styles.searchInput}
                 />
                 {searchQuery && (
@@ -484,6 +518,7 @@ export function MarketDashboard() {
                       setSearchResults([]);
                     }}
                     className={styles.searchClear}
+                    aria-label="Limpiar búsqueda"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -630,6 +665,8 @@ export function MarketDashboard() {
               <div style={{ position: "relative" }}>
                 <Search className={`w-3.5 h-3.5 ${styles.searchIcon}`} />
                 <input
+                  id="ticker-search-mobile"
+                  name="ticker-search-mobile"
                   type="text"
                   autoFocus
                   value={searchQuery}
@@ -639,6 +676,7 @@ export function MarketDashboard() {
                     setSearchOpen(true);
                   }}
                   placeholder="Filtrar o agregar ticker (TSLA, MELI...)"
+                  aria-label="Filtrar o agregar ticker"
                   className={styles.mobileSearchInput}
                 />
                 {searchQuery && (
@@ -649,6 +687,7 @@ export function MarketDashboard() {
                       setSearchResults([]);
                     }}
                     className={styles.searchClear}
+                    aria-label="Limpiar búsqueda"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -718,11 +757,15 @@ export function MarketDashboard() {
             <div className={styles.noticeLeft}>
               <Clock className={`w-3.5 h-3.5 ${styles.noticeIcon}`} />
               <span className={styles.noticeTitle}>
-                {quotesWarning && newsWarning
-                  ? "Datos guardados"
-                  : quotesWarning
-                    ? "Cotizaciones guardadas"
-                    : "Noticias guardadas"}
+                {quotesWarning && quotesSource === "demo"
+                  ? "Datos de referencia (Demo)"
+                  : newsWarning && newsSource === "demo" && !quotesWarning
+                    ? "Noticias de referencia (Demo)"
+                    : quotesWarning && newsWarning
+                      ? "Datos guardados"
+                      : quotesWarning
+                        ? "Cotizaciones guardadas"
+                        : "Noticias guardadas"}
               </span>
               <span className={styles.noticeSep}>·</span>
               <span className={styles.noticeText}>{quotesWarning || newsWarning}</span>
@@ -905,7 +948,7 @@ export function MarketDashboard() {
                             opacity: active ? 0.85 : 1,
                           }}
                         >
-                          {formatSigned(item.percentChange, 1, "%")}
+                          {formatSigned(item.percentChange, 2, "%")}
                         </span>
                       </button>
                     );

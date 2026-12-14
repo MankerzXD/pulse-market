@@ -203,68 +203,60 @@ export function QuotePanels({
                 return (
                   <div
                     key={item.symbol}
-                    onClick={() => onSelectSymbol(item.symbol)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectSymbol(item.symbol);
-                      }
-                    }}
                     className={`${styles.row} ${selected ? styles.rowSelected : ""} ${flashClass}`}
                   >
-                    <div className={styles.rowLeft}>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleFavorite(item.symbol);
-                        }}
-                        className={`${styles.favBtn} ${isFav ? styles.favBtnActive : ""}`}
-                        aria-label={`Favorito ${item.symbol}`}
-                      >
-                        <Star className={`w-3.5 h-3.5 ${isFav ? "fill-current" : ""}`} />
-                      </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(item.symbol)}
+                      className={`${styles.favBtn} ${isFav ? styles.favBtnActive : ""}`}
+                      aria-label={isFav ? `Quitar ${item.symbol} de favoritos` : `Agregar ${item.symbol} a favoritos`}
+                      aria-pressed={isFav}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isFav ? "fill-current" : ""}`} />
+                    </button>
 
+                    <button
+                      type="button"
+                      onClick={() => onSelectSymbol(item.symbol)}
+                      className={styles.rowMainBtn}
+                    >
                       <div className={styles.assetInfo}>
                         <div className={styles.symbolRow}>
                           <span className={`${styles.symbol} tabular-nums`}>
                             {item.symbol}
                           </span>
-                          {!defaultSymbols.has(item.symbol) && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onRemoveSymbol(item.symbol);
-                              }}
-                              className={styles.removeBtn}
-                              title={`Quitar ${item.symbol}`}
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          )}
                         </div>
                         <div className={styles.assetName}>{item.name}</div>
                       </div>
-                    </div>
 
-                    <div className={styles.sparkWrap}>
-                      <Sparkline points={item.sparkline} isPositive={up} width={54} height={18} />
-                    </div>
-
-                    <div className={styles.rowRight}>
-                      <div>
-                        <div className={`${styles.price} tabular-nums`}>
-                          {formatPrice(item.price, item.currency, item.category)}
-                        </div>
-                        <div className={`${styles.changePct} tabular-nums`} style={{ color }}>
-                          {formatSigned(item.percentChange, 2, "%")}
-                        </div>
+                      <div className={styles.sparkWrap}>
+                        <Sparkline points={item.sparkline} isPositive={up} width={54} height={18} />
                       </div>
-                      <ChevronRight className={`w-3.5 h-3.5 ${styles.mobileChevron}`} />
-                    </div>
+
+                      <div className={styles.rowRight}>
+                        <div>
+                          <div className={`${styles.price} tabular-nums`}>
+                            {formatPrice(item.price, item.currency, item.category)}
+                          </div>
+                          <div className={`${styles.changePct} tabular-nums`} style={{ color }}>
+                            {formatSigned(item.percentChange, 2, "%")}
+                          </div>
+                        </div>
+                        <ChevronRight className={`w-3.5 h-3.5 ${styles.mobileChevron}`} />
+                      </div>
+                    </button>
+
+                    {!defaultSymbols.has(item.symbol) && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveSymbol(item.symbol)}
+                        className={styles.removeBtn}
+                        title={`Quitar ${item.symbol}`}
+                        aria-label={`Quitar ${item.symbol}`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -341,67 +333,62 @@ export function QuotePanels({
             return (
               <div
                 key={item.symbol}
-                onClick={() => onSelectSymbol(item.symbol)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelectSymbol(item.symbol);
-                  }
-                }}
                 className={`${styles.execRow} ${selected ? styles.rowSelected : ""} ${flashClass}`}
               >
-                <div className={styles.execColAsset}>
+                <button
+                  type="button"
+                  onClick={() => onToggleFavorite(item.symbol)}
+                  className={`${styles.favBtn} ${isFav ? styles.favBtnActive : ""}`}
+                  aria-label={isFav ? `Quitar ${item.symbol} de favoritos` : `Agregar ${item.symbol} a favoritos`}
+                  aria-pressed={isFav}
+                >
+                  <Star className={`w-3.5 h-3.5 ${isFav ? "fill-current" : ""}`} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectSymbol(item.symbol)}
+                  className={styles.execMainBtn}
+                >
+                  <div className={styles.execColAsset}>
+                    <div className={styles.assetInfo}>
+                      <div className={styles.symbolRow}>
+                        <span className={`${styles.symbol} tabular-nums`}>{item.symbol}</span>
+                      </div>
+                      <div className={styles.assetName}>{item.name}</div>
+                    </div>
+                  </div>
+
+                  <div className={styles.execColSpark}>
+                    <Sparkline points={item.sparkline} isPositive={up} width={64} height={20} />
+                  </div>
+
+                  <div className={styles.execColPrice}>
+                    <div className={`${styles.price} tabular-nums`}>
+                      {formatPrice(item.price, item.currency, item.category)}
+                    </div>
+                    <div className={`${styles.changePct} tabular-nums`} style={{ color }}>
+                      {formatSigned(item.percentChange, 2, "%")}
+                    </div>
+                  </div>
+
+                  <div className={`${styles.execColVol} tabular-nums`}>
+                    <span className={styles.volDesktop}>{formatVolume(item.volume)}</span>
+                    <ChevronRight className={`w-4 h-4 ${styles.chevronSmOnly}`} />
+                  </div>
+                </button>
+
+                {!defaultSymbols.has(item.symbol) && (
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleFavorite(item.symbol);
-                    }}
-                    className={`${styles.favBtn} ${isFav ? styles.favBtnActive : ""}`}
-                    aria-label={`Favorito ${item.symbol}`}
+                    onClick={() => onRemoveSymbol(item.symbol)}
+                    className={styles.removeBtn}
+                    title={`Quitar ${item.symbol}`}
+                    aria-label={`Quitar ${item.symbol}`}
                   >
-                    <Star className={`w-3.5 h-3.5 ${isFav ? "fill-current" : ""}`} />
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                  <div className={styles.assetInfo}>
-                    <div className={styles.symbolRow}>
-                      <span className={`${styles.symbol} tabular-nums`}>{item.symbol}</span>
-                      {!defaultSymbols.has(item.symbol) && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemoveSymbol(item.symbol);
-                          }}
-                          className={styles.removeBtn}
-                          title={`Quitar ${item.symbol}`}
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      )}
-                    </div>
-                    <div className={styles.assetName}>{item.name}</div>
-                  </div>
-                </div>
-
-                <div className={styles.execColSpark}>
-                  <Sparkline points={item.sparkline} isPositive={up} width={64} height={20} />
-                </div>
-
-                <div className={styles.execColPrice}>
-                  <div className={`${styles.price} tabular-nums`}>
-                    {formatPrice(item.price, item.currency, item.category)}
-                  </div>
-                  <div className={`${styles.changePct} tabular-nums`} style={{ color }}>
-                    {formatSigned(item.percentChange, 2, "%")}
-                  </div>
-                </div>
-
-                <div className={`${styles.execColVol} tabular-nums`}>
-                  <span className={styles.volDesktop}>{formatVolume(item.volume)}</span>
-                  <ChevronRight className={`w-4 h-4 ${styles.chevronSmOnly}`} />
-                </div>
+                )}
               </div>
             );
           })}

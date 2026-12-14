@@ -115,23 +115,33 @@ export function PriceChart({
   const hasPoints = points.length >= 2;
   const startVal = hasPoints ? points[0].close : asset.previousClose;
   const endVal = hasPoints ? points[points.length - 1].close : asset.price;
-  const periodDelta = timeframe === "1D" ? asset.change : endVal - startVal;
-  const periodPct =
+  const baseDelta = timeframe === "1D" ? asset.change : endVal - startVal;
+  const basePct =
     timeframe === "1D"
       ? asset.percentChange
       : startVal > 0
         ? ((endVal - startVal) / startVal) * 100
         : 0;
-  const isPositive = periodDelta >= 0;
+
+  const activePoint = hoverIdx !== null && points[hoverIdx] ? points[hoverIdx] : null;
+  const displayPrice = activePoint ? activePoint.close : asset.price;
+  const displayDelta = activePoint ? activePoint.close - startVal : baseDelta;
+  const displayPct = activePoint
+    ? startVal > 0
+      ? ((activePoint.close - startVal) / startVal) * 100
+      : 0
+    : basePct;
+
+  const isPositive = displayDelta >= 0;
   const strokeColor = isPositive ? "var(--success)" : "var(--error)";
   const tfMeta = TIMEFRAMES.find((t) => t.key === timeframe) ?? TIMEFRAMES[0];
 
   const W = 720;
   const H = 220;
   const padL = 4;
-  const padR = 56;
+  const padR = 64;
   const padT = 14;
-  const padB = 24;
+  const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -155,8 +165,6 @@ export function PriceChart({
       ? [0, Math.floor(points.length / 3), Math.floor((points.length * 2) / 3), points.length - 1]
       : points.map((_, idx) => idx);
 
-  const activePoint = hoverIdx !== null && points[hoverIdx] ? points[hoverIdx] : null;
-  const displayPrice = activePoint ? activePoint.close : asset.price;
   const latestApiDate =
     points.length > 0 ? points[points.length - 1].datetime : asset.quoteTimestamp;
   const latestApiLabel = formatMarketDateTime(latestApiDate);
@@ -185,7 +193,8 @@ export function PriceChart({
               onClick={() => onToggleFavorite(asset.symbol)}
               className={`${styles.favBtn} ${isFavorite ? styles.favBtnActive : ""}`}
               title={isFavorite ? "Quitar de seguimiento" : "Seguir activo"}
-              aria-label={isFavorite ? "Quitar de seguimiento" : "Seguir activo"}
+              aria-label={isFavorite ? `Dejar de seguir ${asset.symbol}` : `Seguir ${asset.symbol}`}
+              aria-pressed={isFavorite}
             >
               <Star className={`w-3.5 h-3.5 ${isFavorite ? "fill-current" : ""}`} />
             </button>
@@ -196,8 +205,8 @@ export function PriceChart({
               {formatPrice(displayPrice, asset.currency, asset.category)}
             </span>
             <span className={`${styles.delta} tabular-nums`} style={{ color: strokeColor }}>
-              {formatSigned(periodDelta, asset.category === "divisas" ? 4 : 2)} (
-              {formatSigned(periodPct, 2, "%")})
+              {formatSigned(displayDelta, asset.category === "divisas" ? 4 : 2)} (
+              {formatSigned(displayPct, 2, "%")})
             </span>
             <span className={`${styles.periodHint} tabular-nums`}>
               {activePoint
@@ -280,7 +289,7 @@ export function PriceChart({
                   x={padL + plotW + 8}
                   y={y + 4}
                   fill="var(--muted)"
-                  fontSize="11.5"
+                  fontSize="13"
                   className="tabular-nums"
                 >
                   {label}
@@ -303,7 +312,7 @@ export function PriceChart({
                   y={H - 5}
                   textAnchor={anchor}
                   fill="var(--muted)"
-                  fontSize="11.5"
+                  fontSize="13"
                   className="tabular-nums"
                 >
                   {formatSeriesDate(pt.datetime, timeframe)}

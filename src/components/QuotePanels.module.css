@@ -154,6 +154,17 @@
   background-color: var(--card-hover);
 }
 
+.rowMainBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
 .rowLeft {
   display: flex;
   align-items: center;
@@ -301,13 +312,22 @@
   color: var(--accent-fg);
 }
 
-.execRow {
+.execMainBtn {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: center;
   gap: 8px;
-  padding: 12px 16px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   cursor: pointer;
+}
+
+.execRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
   border-top: 1px solid var(--border-subtle);
   transition: background-color 140ms ease;
 }

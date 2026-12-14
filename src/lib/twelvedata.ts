@@ -234,6 +234,20 @@ const TIMEFRAME_MAP: Record<TimeframeKey, { interval: string; outputsize: number
   "1A": { interval: "1week", outputsize: 52, ttlMs: 20 * 60 * 1000 },
 };
 
+function getTimeframeConfig(
+  symbol: string,
+  timeframe: TimeframeKey
+): { interval: string; outputsize: number; ttlMs: number } {
+  if (timeframe === "1S") {
+    const { category } = getSymbolMeta(symbol);
+    // 24/7 markets (crypto/FX) need 42 x 4h = 168h to span a full 7-day week
+    if (category === "cripto" || category === "divisas") {
+      return { interval: "4h", outputsize: 42, ttlMs: 5 * 60 * 1000 };
+    }
+  }
+  return TIMEFRAME_MAP[timeframe];
+}
+
 export async function fetchTimeSeries(
   symbol: string,
   timeframe: TimeframeKey
@@ -258,7 +272,7 @@ export async function fetchTimeSeries(
     return { ...fresh.value, source: "cache" };
   }
 
-  const { interval, outputsize, ttlMs } = TIMEFRAME_MAP[tf];
+  const { interval, outputsize, ttlMs } = getTimeframeConfig(upper, tf);
 
   try {
     const url = `${BASE_URL}/time_series?symbol=${encodeURIComponent(upper)}&interval=${interval}&outputsize=${outputsize}&timezone=UTC&apikey=${encodeURIComponent(apiKey)}`;

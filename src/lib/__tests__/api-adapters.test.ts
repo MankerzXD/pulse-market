@@ -158,6 +158,41 @@ describe("Twelve Data adapter", () => {
     expect(series.points[1].datetime).toBe("2026-12-08T20:45:00Z");
     expect(series.points[1].close).toBe(354.05);
   });
+
+  it("usa velas de 4h (42 velas = 7 días reales) para 1S en cripto 24/7 y 1h en acciones", async () => {
+    process.env.TWELVEDATA_API_KEY = "test-key";
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: "ok",
+            values: [{ datetime: "2026-12-14 12:00:00", close: "46800.00" }],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: "ok",
+            values: [{ datetime: "2026-12-14 15:00:00", close: "354.05" }],
+          }),
+          { status: 200 }
+        )
+      );
+
+    await fetchTimeSeries("BTC/USD", "1S");
+    await fetchTimeSeries("AAPL", "1S");
+
+    const btcUrl = String(fetchMock.mock.calls[0][0]);
+    const aaplUrl = String(fetchMock.mock.calls[1][0]);
+
+    expect(btcUrl).toContain("interval=4h");
+    expect(btcUrl).toContain("outputsize=42");
+    expect(aaplUrl).toContain("interval=1h");
+    expect(aaplUrl).toContain("outputsize=35");
+  });
 });
 
 describe("Marketaux adapter", () => {

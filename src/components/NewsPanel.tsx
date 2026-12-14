@@ -82,13 +82,22 @@ export function NewsPanel({
     return modeOk && searchOk;
   });
 
-  const sortedMovers = [...quotes]
+  const sortedMovers = quotes
+    .filter((item) =>
+      moversTab === "gainers" ? item.percentChange > 0 : item.percentChange < 0
+    )
     .sort((a, b) =>
       moversTab === "gainers"
         ? b.percentChange - a.percentChange
         : a.percentChange - b.percentChange
     )
     .slice(0, 3);
+
+  const formatSnippet = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return "";
+    return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}…`;
+  };
 
   const filterButtons: Array<{ key: NewsFilterMode; label: string }> = [
     { key: "all", label: "Todas" },
@@ -230,7 +239,7 @@ export function NewsPanel({
 
                   {isExpanded && article.description && (
                     <div className={styles.summaryBlock}>
-                      <p className={styles.description}>{article.description}</p>
+                      <p className={styles.description}>{formatSnippet(article.description)}</p>
                       <a
                         href={article.url}
                         target="_blank"
@@ -305,44 +314,54 @@ export function NewsPanel({
         </div>
 
         <div>
-          {quotes.length === 0
-            ? [0, 1, 2].map((idx) => (
-                <div key={idx} className={styles.moverRow}>
-                  <div className={styles.moverLeft} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                    <Skeleton width={48} height={12} />
-                    <Skeleton width={110} height={11} />
-                  </div>
-                  <div className={styles.moverRight} style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5 }}>
-                    <Skeleton width={58} height={12} />
-                    <Skeleton width={42} height={11} />
-                  </div>
+          {quotes.length === 0 ? (
+            [0, 1, 2].map((idx) => (
+              <div key={idx} className={styles.moverRow}>
+                <div className={styles.moverLeft} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                  <Skeleton width={48} height={12} />
+                  <Skeleton width={110} height={11} />
                 </div>
-              ))
-            : sortedMovers.map((item) => {
-                const up = item.percentChange >= 0;
-                const color = up ? "var(--success)" : "var(--error)";
-                return (
-                  <button
-                    key={item.symbol}
-                    type="button"
-                    onClick={() => onSelectSymbol(item.symbol)}
-                    className={styles.moverRow}
-                  >
-                    <div className={styles.moverLeft}>
-                      <div className={`${styles.moverSymbol} tabular-nums`}>{item.symbol}</div>
-                      <div className={styles.moverName}>{item.name}</div>
+                <div className={styles.moverRight} style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5 }}>
+                  <Skeleton width={58} height={12} />
+                  <Skeleton width={42} height={11} />
+                </div>
+              </div>
+            ))
+          ) : sortedMovers.length === 0 ? (
+            <div className={styles.emptyState}>
+              <span>
+                {moversTab === "gainers"
+                  ? "Sin alzas entre los activos seguidos."
+                  : "Sin bajas entre los activos seguidos."}
+              </span>
+            </div>
+          ) : (
+            sortedMovers.map((item) => {
+              const up = item.percentChange >= 0;
+              const color = up ? "var(--success)" : "var(--error)";
+              return (
+                <button
+                  key={item.symbol}
+                  type="button"
+                  onClick={() => onSelectSymbol(item.symbol)}
+                  className={styles.moverRow}
+                >
+                  <div className={styles.moverLeft}>
+                    <div className={`${styles.moverSymbol} tabular-nums`}>{item.symbol}</div>
+                    <div className={styles.moverName}>{item.name}</div>
+                  </div>
+                  <div className={styles.moverRight}>
+                    <div className={`${styles.moverPrice} tabular-nums`}>
+                      {formatPrice(item.price, item.currency, item.category)}
                     </div>
-                    <div className={styles.moverRight}>
-                      <div className={`${styles.moverPrice} tabular-nums`}>
-                        {formatPrice(item.price, item.currency, item.category)}
-                      </div>
-                      <div className={`${styles.moverPct} tabular-nums`} style={{ color }}>
-                        {formatSigned(item.percentChange, 2, "%")}
-                      </div>
+                    <div className={`${styles.moverPct} tabular-nums`} style={{ color }}>
+                      {formatSigned(item.percentChange, 2, "%")}
                     </div>
-                  </button>
-                );
-              })}
+                  </div>
+                </button>
+              );
+            })
+          )}
         </div>
       </section>
     </aside>

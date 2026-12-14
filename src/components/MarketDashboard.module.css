@@ -71,13 +71,7 @@
 }
 
 .statusTextDesktop {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .statusTextDesktop {
-    display: inline;
-  }
+  display: inline;
 }
 
 .desktopTimestamp {
