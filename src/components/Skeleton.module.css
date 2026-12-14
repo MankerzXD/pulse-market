@@ -1,0 +1,33 @@
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  display: inline-block;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--border-subtle) 25%,
+    var(--card-hover) 50%,
+    var(--border-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+}
+
+.radiusSm {
+  border-radius: 4px;
+}
+
+.radiusMd {
+  border-radius: 8px;
+}
+
+.radiusFull {
+  border-radius: 999px;
+}

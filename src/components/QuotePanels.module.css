@@ -1,0 +1,386 @@
+@keyframes flashUp {
+  0% {
+    background-color: color-mix(in srgb, var(--success) 16%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes flashDown {
+  0% {
+    background-color: color-mix(in srgb, var(--error) 16%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.tickFlashUp {
+  animation: flashUp 1s ease-out;
+}
+
+.tickFlashDown {
+  animation: flashDown 1s ease-out;
+}
+
+.errorCard {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.errorIcon {
+  color: var(--error);
+}
+
+.errorTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.errorText {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.retryBtn {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.retryBtn:hover {
+  background-color: var(--card-hover);
+  border-color: var(--muted);
+}
+
+.emptyCard {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  padding: 32px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Terminal grouped blocks */
+.terminalGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .terminalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.panel {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  overflow: hidden;
+}
+
+.panelHeader {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.panelTime {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-top: 1px solid var(--border-subtle);
+  transition: background-color 140ms ease;
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.row:hover {
+  background-color: color-mix(in srgb, var(--card-hover) 65%, transparent);
+}
+
+.rowSelected {
+  background-color: var(--card-hover);
+}
+
+.rowLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.favBtn {
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--muted) 40%, transparent);
+  transition: color 140ms ease;
+}
+
+.favBtn:hover,
+.favBtnActive {
+  color: var(--fg);
+}
+
+.assetInfo {
+  min-width: 0;
+}
+
+.symbolRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.symbol {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.removeBtn {
+  color: var(--muted);
+  transition: color 120ms ease;
+}
+
+.removeBtn:hover {
+  color: var(--error);
+}
+
+.assetName {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sparkWrap {
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .sparkWrap {
+    display: block;
+  }
+}
+
+.rowRight {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.price {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.changePct {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mobileChevron {
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+@media (min-width: 1024px) {
+  .mobileChevron {
+    display: none;
+  }
+}
+
+/* Ejecutiva unified view */
+.execHeader {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .execHeader {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.execTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.execTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.filterStrip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.filterBtn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.filterBtn:hover {
+  color: var(--fg);
+  background-color: var(--card-hover);
+}
+
+.filterBtnActive {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.execRow {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-top: 1px solid var(--border-subtle);
+  transition: background-color 140ms ease;
+}
+
+.execRow:first-child {
+  border-top: none;
+}
+
+.execRow:hover {
+  background-color: color-mix(in srgb, var(--card-hover) 65%, transparent);
+}
+
+.execColAsset {
+  grid-column: span 6 / span 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .execColAsset {
+    grid-column: span 5 / span 5;
+  }
+}
+
+.execColSpark {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .execColSpark {
+    grid-column: span 2 / span 2;
+    display: flex;
+    justify-content: center;
+  }
+}
+
+.execColPrice {
+  grid-column: span 4 / span 4;
+  text-align: right;
+}
+
+@media (min-width: 640px) {
+  .execColPrice {
+    grid-column: span 3 / span 3;
+  }
+}
+
+.execColVol {
+  grid-column: span 2 / span 2;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.volDesktop {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .volDesktop {
+    display: inline;
+  }
+}
+
+.chevronSmOnly {
+  display: inline;
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+@media (min-width: 640px) {
+  .chevronSmOnly {
+    display: none;
+  }
+}
