@@ -50,7 +50,7 @@ export function QuotePanels({
   receivedAt,
   flashMap,
 }: QuotePanelsProps) {
-  // Initial Skeleton matching exact layout so F5 never shifts
+  // Skeleton inicial con el mismo tamaño real así al tirar F5 no salta toda la pantalla
   if (loading && quotes.length === 0) {
     if (viewMode === "terminal") {
       return (
@@ -267,7 +267,7 @@ export function QuotePanels({
     );
   }
 
-  // Ejecutiva mode
+  // Modo vista Ejecutiva (lista unificada)
   const filterTabs: Array<{ key: CategoryFilter; label: string }> = [
     { key: "all", label: "Todos" },
     { key: "favorites", label: "Siguiendo" },

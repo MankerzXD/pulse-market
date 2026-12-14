@@ -28,7 +28,7 @@ const DEMO_SEEDS: Record<string, SeedQuote> = {
   GLD: { price: 244.65, changePct: 0.65, volume: 6400000, spark: [240.1, 241.0, 241.8, 242.5, 243.1, 243.9, 244.65] },
 };
 
-// Keep subtle drifting demo prices in memory so every refresh shows live tick movement
+// Guardamos precios demo en memoria y los movemos un poquito en cada refresco para simular mercado vivo
 const globalDemoState = globalThis as unknown as {
   __demoQuotesState?: Map<string, { price: number; changePct: number }>;
 };

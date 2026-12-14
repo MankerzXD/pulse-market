@@ -84,7 +84,7 @@
   color: var(--muted);
 }
 
-/* Terminal grouped blocks */
+/* Bloques agrupados de la vista Terminal */
 .terminalGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -256,7 +256,7 @@
   }
 }
 
-/* Ejecutiva unified view */
+/* Lista unificada de la vista Ejecutiva */
 .execHeader {
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);

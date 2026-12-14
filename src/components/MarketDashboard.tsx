@@ -52,7 +52,7 @@ export function MarketDashboard() {
     () => new Set(["SPY", "AAPL", "NVDA", "BTC/USD"])
   );
 
-  // Quotes
+  // Cotizaciones
   const [quotes, setQuotes] = useState<QuoteItem[]>([]);
   const [quotesReceivedAt, setQuotesReceivedAt] = useState<string | null>(null);
   const [quotesSource, setQuotesSource] = useState<DataSource>("demo");
@@ -62,12 +62,12 @@ export function MarketDashboard() {
   const [flashMap, setFlashMap] = useState<Record<string, "up" | "down">>({});
   const prevPricesRef = useRef<Map<string, number>>(new Map());
 
-  // Series
+  // Serie del gráfico
   const [seriesPoints, setSeriesPoints] = useState<SeriesPoint[]>([]);
   const [seriesError, setSeriesError] = useState<string | null>(null);
   const [seriesLoading, setSeriesLoading] = useState<boolean>(false);
 
-  // News
+  // Noticias
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [newsReceivedAt, setNewsReceivedAt] = useState<string | null>(null);
   const [newsSource, setNewsSource] = useState<DataSource>("demo");
@@ -76,7 +76,7 @@ export function MarketDashboard() {
   const [newsLoading, setNewsLoading] = useState<boolean>(true);
   const [newsJumpFilter, setNewsJumpFilter] = useState<NewsFilterMode | undefined>(undefined);
 
-  // Polling & live clock
+  // Refresco automático y reloj en vivo
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
   const [isTabVisible, setIsTabVisible] = useState<boolean>(true);
   const [countdown, setCountdown] = useState<number>(AUTO_REFRESH_SECONDS);
@@ -84,18 +84,18 @@ export function MarketDashboard() {
   const autoRefreshRef = useRef<boolean>(true);
   const lastQuotesFetchAtRef = useRef<number>(0);
 
-  // UI state
+  // Estado visual del tablero
   const [viewMode, setViewMode] = useState<ViewMode>("terminal");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Mobile navigation & drawers
+  // Pestañas y menús para mobile
   const [mobileTab, setMobileTab] = useState<MobileTab>("mercado");
   const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState<boolean>(false);
   const [dismissedNoticeKey, setDismissedNoticeKey] = useState<string | null>(null);
 
-  // Search
+  // Buscador de tickers
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [searchResults, setSearchResults] = useState<SymbolSearchResult[]>([]);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
@@ -103,7 +103,7 @@ export function MarketDashboard() {
   const quotesRef = useRef<QuoteItem[]>([]);
   const quotesSourceRef = useRef<DataSource>("demo");
 
-  // Hydrate saved user preferences BEFORE firing initial API calls (avoids duplicate fetches)
+  // Cargamos las preferencias guardadas ANTES de llamar a las APIs para no hacer fetches duplicados
   useEffect(() => {
     const saved = loadLocalPreferences();
     if (saved) {
@@ -177,7 +177,7 @@ export function MarketDashboard() {
         }
         const data = (await res.json()) as QuotesResponse;
 
-        // Never overwrite valid live/cached quotes with static demo fixtures on transient rate-limit
+        // Si ya tenemos precios reales, no los pisamos con datos demo por un corte temporal de cuota
         if (
           data.source === "demo" &&
           quotesRef.current.length > 0 &&
@@ -224,7 +224,7 @@ export function MarketDashboard() {
     [symbols]
   );
 
-  // Pause background polling when tab is hidden to protect free-tier API quotas
+  // Si cambian de pestaña o minimizan, pausamos el polling para no quemar créditos al pedo
   useEffect(() => {
     const handleVisibilityChange = () => {
       const visible = document.visibilityState === "visible";
@@ -254,7 +254,7 @@ export function MarketDashboard() {
         throw new Error(`HTTP ${res.status}`);
       }
       const data = (await res.json()) as SeriesResponse;
-      // Never plot synthetic demo series underneath real live/cached prices
+      // No dibujamos una curva trucha de demo debajo de un precio real en vivo
       if (data.source === "demo" && quotesSourceRef.current !== "demo") {
         setSeriesPoints([]);
         setSeriesError(
@@ -491,7 +491,7 @@ export function MarketDashboard() {
               </span>
             </div>
 
-            {/* Desktop Controls */}
+            {/* Controles desktop */}
             <div className={styles.desktopControls}>
               <div className={styles.searchWrap}>
                 <Search className={`w-3.5 h-3.5 ${styles.searchIcon}`} />
@@ -601,7 +601,7 @@ export function MarketDashboard() {
               </button>
             </div>
 
-            {/* Mobile Header Icons */}
+            {/* Iconos compactos en mobile */}
             <div className={styles.mobileActions}>
               <button
                 type="button"
@@ -835,7 +835,7 @@ export function MarketDashboard() {
           </section>
         )}
 
-        {/* MOBILE VIEW */}
+        {/* Vista mobile */}
         <div className={styles.mobileView}>
           {mobileTab === "mercado" && (
             <>
@@ -1005,7 +1005,7 @@ export function MarketDashboard() {
           )}
         </div>
 
-        {/* DESKTOP VIEW (68% / 32%) */}
+        {/* Vista desktop (68% / 32%) */}
         <main className={styles.desktopGrid}>
           <div className={styles.desktopMainCol}>
             <PriceChart
@@ -1069,7 +1069,7 @@ export function MarketDashboard() {
         </footer>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION */}
+      {/* Barra fija abajo para mobile */}
       <nav aria-label="Navegación móvil" className={styles.bottomNav}>
         <div className={styles.bottomNavGrid}>
           <button

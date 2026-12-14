@@ -12,8 +12,8 @@ export interface UserPreferences {
 const STORAGE_KEY = "pulse-market:prefs:v1";
 
 /**
- * Persistencia local temporal desacoplada para migrar fácilmente
- * a Supabase (tabla de preferencias por usuario) sin tocar componentes.
+ * Guardamos las preferencias acá en localStorage por ahora;
+ * más adelante lo enchufamos directo a Supabase por usuario sin tocar los componentes.
  */
 export function loadLocalPreferences(): Partial<UserPreferences> | null {
   if (typeof window === "undefined") return null;
@@ -32,6 +32,6 @@ export function saveLocalPreferences(prefs: UserPreferences): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   } catch {
-    // Ignore storage quota or private-mode errors
+    // Si falla por modo incógnito o cuota llena, lo dejamos pasar tranqui
   }
 }

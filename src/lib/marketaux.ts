@@ -3,7 +3,7 @@ import { buildDemoNews } from "@/lib/demo-data";
 import type { NewsArticle, NewsResponse, NewsSentiment } from "@/types/market";
 
 const MARKETAUX_URL = "https://api.marketaux.com/v1/news/all";
-const NEWS_TTL_SECONDS = 300; // 5 min cache to protect 100 req/day free tier
+const NEWS_TTL_SECONDS = 300; // 5 min de caché para cuidar los 100 requests/día del plan free
 
 interface RawMarketauxEntity {
   symbol?: string;
@@ -31,7 +31,7 @@ function classifySentiment(score: number | null): NewsSentiment {
 
 function normalizeMarketauxSymbols(symbols?: string[]): string[] {
   if (!symbols || symbols.length === 0) return [];
-  // Marketaux works best with equity/ETF tickers; strip slash pairs like EUR/USD or convert BTC/USD -> BTC
+  // Marketaux anda mejor con tickers de acciones/ETFs; limpiamos pares con barra tipo EUR/USD o pasamos BTC/USD -> BTC
   return Array.from(
     new Set(
       symbols

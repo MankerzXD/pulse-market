@@ -11,7 +11,7 @@
   }
 }
 
-/* Sticky Top Header */
+/* Header fijo arriba */
 .header {
   position: sticky;
   top: 0;
@@ -90,7 +90,7 @@
   }
 }
 
-/* Desktop Controls */
+/* Controles para desktop */
 .desktopControls {
   display: none;
 }
@@ -315,7 +315,7 @@
   opacity: 0.4;
 }
 
-/* Mobile Header Actions & Drawers */
+/* Acciones y menús desplegables en mobile */
 .mobileActions {
   display: flex;
   align-items: center;
@@ -427,7 +427,7 @@
   color: var(--accent-fg);
 }
 
-/* Main Content Container */
+/* Contenedor principal */
 .container {
   max-width: 1400px;
   margin: 0 auto;
@@ -533,7 +533,7 @@
   background-color: var(--card-hover);
 }
 
-/* Executive Macro Strip (desktop only) */
+/* Tarjetas macro de la vista ejecutiva (solo desktop) */
 .macroStrip {
   display: none;
 }
@@ -594,7 +594,7 @@
   font-size: 12px;
 }
 
-/* Mobile Sections */
+/* Secciones pensadas para celular */
 .mobileView {
   display: flex;
   flex-direction: column;
@@ -699,7 +699,7 @@
   background-color: var(--card-hover);
 }
 
-/* Desktop 68% / 32% Grid */
+/* Grilla 68% / 32% en desktop */
 .desktopGrid {
   display: none;
 }
@@ -726,7 +726,7 @@
   min-width: 0;
 }
 
-/* Mobile Fixed Bottom Navigation */
+/* Barra de navegación fija abajo en mobile */
 .bottomNav {
   position: fixed;
   bottom: 0;
@@ -768,7 +768,7 @@
   color: var(--fg);
 }
 
-/* Legal Disclaimer Footer */
+/* Pie de página con el aviso legal */
 .footer {
   margin-top: 8px;
   padding: 14px 0 6px;

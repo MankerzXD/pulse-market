@@ -10,9 +10,8 @@ export interface SymbolMeta {
 }
 
 /**
- * 6 instrumentos iniciales elegidos para entrar en 1 solo batch (6 créditos)
- * y dejar margen dentro del límite gratuito de Twelve Data (8 créditos / minuto)
- * para cargar también la serie histórica del gráfico al abrir el tablero.
+ * Arrancamos con 6 activos para entrar en 1 solo batch (6 créditos) y dejar margen
+ * en el límite gratis de Twelve Data (8 créditos/min) para cargar también el gráfico.
  */
 export const DEFAULT_SYMBOLS: SymbolMeta[] = [
   {

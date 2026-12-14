@@ -13,7 +13,7 @@ import type {
 const BASE_URL = "https://api.twelvedata.com";
 const QUOTES_TTL_SECONDS = 25;
 
-// Keep rolling intraday sparklines in memory without spending extra time_series credits
+// Vamos guardando el historial intradía en memoria para dibujar las mini curvas sin gastar créditos extra
 const globalHistory = globalThis as unknown as {
   __tdSparkHistory?: Map<string, number[]>;
 };
@@ -155,7 +155,7 @@ export async function fetchMarketQuotes(
       };
     }
   } else {
-    // Protect free-tier 8 credits/min from accidental rapid clicks (< 10s)
+    // Cooldown de 10s para que si alguien toca "Actualizar" mil veces no queme los 8 créditos/min
     const recent = getStaleCache<QuotesResponse>(cacheKey);
     if (recent && Date.now() - recent.storedAt < 10_000) {
       return {
@@ -240,7 +240,7 @@ function getTimeframeConfig(
 ): { interval: string; outputsize: number; ttlMs: number } {
   if (timeframe === "1S") {
     const { category } = getSymbolMeta(symbol);
-    // 24/7 markets (crypto/FX) need 42 x 4h = 168h to span a full 7-day week
+    // Cripto y Forex operan 24/7, así que necesitamos 42 velas de 4h (= 168h) para cubrir los 7 días reales
     if (category === "cripto" || category === "divisas") {
       return { interval: "4h", outputsize: 42, ttlMs: 5 * 60 * 1000 };
     }
@@ -295,11 +295,11 @@ export async function fetchTimeSeries(
     }
 
     const toUtcIsoIfIntraday = (dt: string) => {
-      // Intraday timestamps from Twelve Data with timezone=UTC look like "YYYY-MM-DD HH:mm:ss"
+      // Las velas intradía con timezone=UTC vienen tipo "YYYY-MM-DD HH:mm:ss", les pegamos la Z para ISO UTC
       if (dt.includes(":") && !dt.endsWith("Z")) {
         return `${dt.replace(" ", "T")}Z`;
       }
-      // Daily/weekly dates ("YYYY-MM-DD") stay date-only so they don't shift days in negative UTC offsets
+      // Las fechas diarias/semanales ("YYYY-MM-DD") las dejamos sin hora así no se corren un día en Argentina
       return dt;
     };
 

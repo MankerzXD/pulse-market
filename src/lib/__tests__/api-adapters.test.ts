@@ -126,7 +126,7 @@ describe("Twelve Data adapter", () => {
     const first = await fetchMarketQuotes(["AAPL"]);
     expect(first.source).toBe("live");
 
-    // Expire cache TTL (25s) and trigger 429
+    // Hacemos vencer el TTL de caché (25s) y simulamos un 429 de límite de cuota
     vi.advanceTimersByTime(30_000);
     const degraded = await fetchMarketQuotes(["AAPL"]);
 

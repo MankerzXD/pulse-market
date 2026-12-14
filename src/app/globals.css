@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Variables globales de tema (paleta de colores).
- * Cambiar los tokens acá actualiza automáticamente todos los componentes.
+ * Variables globales de colores y tema.
+ * Si tocás esto acá, cambia todo el tablero de una.
  */
 :root,
 [data-theme="dark"] {
@@ -39,7 +39,7 @@
   --error: #dc2626;
 }
 
-/* Base global */
+/* Reset y fuente base */
 html,
 body {
   margin: 0;
@@ -51,7 +51,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbars minimalistas globales */
+/* Scrollbar tranqui para que no quede la blanca fea de Windows */
 *::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -81,7 +81,7 @@ body {
   }
 }
 
-/* Utilidades globales compartidas */
+/* Clases globales que usamos en varios lados */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
